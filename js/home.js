@@ -70,13 +70,14 @@
     addEventListener('message', function (e) {
       var f = $('iframe', media), m = e.data; if (e.origin !== 'https://player.vimeo.com' || !f || e.source !== f.contentWindow) return;
       try { if (typeof m === 'string') m = JSON.parse(m); } catch (x) { return; }
+      if (m.event === 'ready' || m.method === 'ping') f.classList.add('on'); // Vimeo answered: until then the picture stays
       if (m.event === 'ready') ['getVideoWidth', 'getVideoHeight'].forEach(function (k) { f.contentWindow.postMessage({ method: k }, e.origin); });
       if (m.method === 'getVideoWidth') dim.w = +m.value; if (m.method === 'getVideoHeight') dim.h = +m.value;
       if (dim.w && dim.h) { box.style.aspectRatio = Math.min(2.4, Math.max(1.33, dim.w / dim.h)); dim = {}; ScrollTrigger.refresh(); }
     });
     if (!v) { box.classList.add('empty'); box.dataset.tag = 'قريباً'; btn.disabled = true; btn.setAttribute('aria-label', 'الشوريل قريب يجهز'); $('.sr-soon').hidden = false; }
     else {
-      if (!calm) new IntersectionObserver(function (en, o) { if (en[0].isIntersecting) { o.disconnect(); if (!box.classList.contains('playing')) frame('background=1&muted=1&loop=1&autoplay=1&dnt=1').style.pointerEvents = 'none'; } }, { rootMargin: '200px' }).observe(box);
+      if (!calm) new IntersectionObserver(function (en, o) { if (en[0].isIntersecting) { o.disconnect(); if (!box.classList.contains('playing')) { var bg = frame('background=1&muted=1&loop=1&autoplay=1&dnt=1'); bg.className = 'bg'; bg.onload = function () { bg.contentWindow.postMessage({ method: 'ping' }, 'https://player.vimeo.com'); }; } } }, { rootMargin: '200px' }).observe(box);
       btn.addEventListener('click', function () { box.classList.add('playing'); delete box.dataset.tool; frame('autoplay=1&muted=0&title=0&byline=0&portrait=0&color=F15A24&dnt=1').focus(); });
     }
     if (!calm) gsap.matchMedia().add('(min-width: 761px)', function () {

@@ -118,6 +118,8 @@ h2.h-sub{font-size:clamp(2rem,3.4vw,3rem);margin-block:clamp(6rem,11vw,10rem) cl
 .sr{position:relative;width:min(100% - 2*var(--pad),1400px);margin-inline:auto;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:var(--ink)}
 .sr-media,.sr-media img,.sr-media iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 .sr-media img{filter:brightness(1.25)}
+.sr-media .bg{pointer-events:none;opacity:0;transition:opacity .5s var(--ease)}
+.sr-media .bg.on{opacity:1}
 .sr-safe{position:absolute;inset:5%;pointer-events:none;--c:rgba(255,255,255,.55);background:
   linear-gradient(var(--c),var(--c)) 0 0/28px 2px,linear-gradient(var(--c),var(--c)) 0 0/2px 28px,
   linear-gradient(var(--c),var(--c)) 100% 0/28px 2px,linear-gradient(var(--c),var(--c)) 100% 0/2px 28px,
