@@ -374,6 +374,7 @@ h2.big{font-size:clamp(3.25rem,7vw,6.5rem);line-height:1.3;overflow-wrap:normal}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chips button{min-height:3rem;padding-inline:1.25rem;border-radius:99px;background:var(--ink);font-weight:600}
 .chips [aria-pressed=true]{background:var(--white);color:var(--ink)}
+.lib-bar[hidden]+.lib-list,.lib-head+.lib-list{margin-block-start:clamp(2.5rem,5vw,4rem)}
 .lib-list a{display:grid;grid-template-columns:auto 1fr auto;gap:1.25rem;align-items:center;padding:1.25rem;border-radius:var(--r);background:var(--ink);margin-block-end:.75rem;transition:background-color var(--fast) var(--ease),color var(--fast) var(--ease)}
 .lib-list .ic{width:1.75rem;height:1.75rem}
 .lib-list b{display:block;font-size:1.25rem;line-height:1.4}
