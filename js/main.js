@@ -1,4 +1,4 @@
-/* shared by every page: menu, smooth scroll, cursor, about timeline, files list */
+/* shared by every page: menu, smooth scroll, cursor, about timeline, strokes */
 (function () {
   'use strict';
   var d = document, root = d.documentElement;
@@ -95,30 +95,19 @@
     }
   }
 
-  /* ---- files page ---- */
-  var list = $('.lib-list');
-  if (list) {
-    var files = SITE.files || [];
-    if (!files.length) $('.lib-empty').hidden = false;
-    else {
-      var bar = $('.lib-bar'), q = $('input', bar), chips = $('.chips', bar), type = '';
-      bar.hidden = files.length < 4;
-      var types = files.map(function (f) { return f.type; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; });
-      if (types.length > 1) chips.innerHTML = [''].concat(types).map(function (t) { return '<button type="button" aria-pressed="' + (!t) + '" data-v="' + App.esc(t) + '">' + (t ? App.esc(t) : 'الكل') + '</button>'; }).join('');
-      var draw = function () {
-        var s = q.value.trim().toLowerCase();
-        var r = files.filter(function (f) { return (!type || f.type === type) && (!s || (f.title + ' ' + (f.note || '')).toLowerCase().indexOf(s) > -1); });
-        list.innerHTML = r.map(function (f) {
-          var ext = /^https?:/i.test(f.href);
-          return '<li><a href="' + App.esc(f.href) + '" ' + (ext ? 'target="_blank" rel="noopener"' : 'download="' + App.esc(f.name || '') + '"') + '>' + App.icon(ext ? 'link' : 'file-text') + '<span><b>' + App.esc(f.title) + '</b>' + (f.note ? '<small>' + App.esc(f.note) + '</small>' : '') + '</span><span>' + (ext ? 'افتح الرابط' : 'تحميل') + '</span></a></li>';
-        }).join('');
-        $('.lib-none').hidden = r.length > 0;
-      };
-      q.addEventListener('input', draw);
-      chips.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; type = b.dataset.v; $$('button', chips).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); draw(); });
-      draw();
-    }
-  }
+  /* ---- strokes that draw themselves while the page scrolls ---- */
+  $$('svg[data-draw]').forEach(function (s) {
+    var ln = $('.ln', s), len = ln.getTotalLength(), dots = $$('[data-at]', s), trav = $('.trav', s);
+    var at = function (p) {
+      ln.style.strokeDashoffset = (len + 40) * (1 - p);
+      dots.forEach(function (x) { x.classList.toggle('on', p >= +x.dataset.at); });
+      if (trav) { var q = ln.getPointAtLength(len * p); trav.setAttribute('transform', 'translate(' + q.x + ' ' + q.y + ') rotate(' + p * 540 + ')'); }
+    };
+    ln.style.strokeDasharray = (len + 40) + ' ' + (len + 40);
+    if (calm) return at(1);
+    at(0); var o = { p: 0 };
+    gsap.to(o, { p: 1, ease: 'none', onUpdate: function () { at(o.p); }, scrollTrigger: { trigger: s, start: 'top 85%', end: s.dataset.draw || 'bottom 45%', scrub: 0.6 } });
+  });
 
   /* ---- courses: the last letter stretches out once ---- */
   var soon = $('.soon .sw');

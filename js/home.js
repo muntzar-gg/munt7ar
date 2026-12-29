@@ -203,29 +203,83 @@
       cx.fillStyle = '#fff'; [1, 33, 263, 61, 291, 152, 10].forEach(function (i) { if (grow > (F.p[i][1] - 0.2)) { cx.beginPath(); cx.arc(P[i][0], P[i][1], 3.2, 0, 7); cx.fill(); } });
       if (grow < 1) { var yy = P[E[Math.min(m, E.length - 1)][0]][1]; cx.fillStyle = '#fff'; cx.fillRect(c0[0] * f.w + f.x - f.w * 0.1, yy, f.w * 0.2, 2); }
     }
-    var N = 150, amp = [0, 1, 2].map(function (r) { var o = [], s = r * 7 + 3; for (var i = 0; i < N; i++) { s = (s * 16807) % 2147483647; var rnd = s / 2147483647, u = i / N;
-      o.push(r === 0 ? (Math.sin(u * 40) > -0.35 ? 0.35 + rnd * 0.65 : 0.05) : r === 1 ? Math.max(0.03, Math.pow(1 - ((u * 5) % 1), 5) * (0.7 + rnd * 0.3)) : 0.35 + 0.25 * Math.sin(u * 9) + rnd * 0.22); } return o; });
-    var NAMES = ['حجي', 'مؤثرات', 'موسيقى'], COL = ['#FFE7D5', '#F15A24', '#FFFFFF'];
+    /* sound: three real layers. The playhead plays them, moving over the timeline scrubs them like an editing app */
+    var N = 150, DUR = 9.6, amp = ['ffflkhlhllikkjgkijmnmiljiiinijjihhkiiijnklllmlkmlmnnonnopqqqpppopouoqrppvrrsssuwuzwvvwvquvysuvosqsolmokokoqlnjniiiklhiiigjeeeedgfajifmhcbdbiccadgaebie',
+      'toljgedb98766544332u7t7t75v7s8x76s755432222246bdkjllnmnnrqjheca98765544322221859521yzh876544333344567888ccbdfegjutqojhfdca876654433222369dfgiiga654432',
+      'gedbdgfgjkkjhdggffjkjijlkigfjjhgiggghwtnhgkjhhklkkilkjkkzvrklmhgjonmljonmilypjhgieffllljgljjiuzpllmmlifkiihkkigjxwkecjgghlllkhkijigzsliknqollifefljiig'].map(function (s) { return s.split('').map(function (c) { return parseInt(c, 36) / 35; }); });
+    var NAMES = ['أجواء', 'مؤثرات', 'موسيقى'], COL = ['#FFE7D5', '#F15A24', '#FFFFFF'], ROW = [0.18, 0.44, 0.7], focus = -1;
+    var ac, buf, rev, gains, master, src = [], from = 0, want = true, hold = false, holdT, lastG = 0, lastP = 0, loading = false, sbtn = $('.l-snd button', scr);
+    function b64(u) { var s = atob(u.split(',')[1]), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
+    function wake() { // needs a click or a tap first, that is the browser's rule
+      if (!ac) {
+        var X = window.AudioContext || window.webkitAudioContext; if (!X) return; ac = new X();
+        master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
+        gains = NAMES.map(function () { var g = ac.createGain(); g.connect(master); return g; });
+      }
+      if (ac.state !== 'running') ac.resume().then(sync, function () {});
+      if (buf || loading) return; loading = true;
+      var s = d.createElement('script'); s.src = 'js/sound.js?v=89e12a3a'; s.onerror = function () { loading = false; };
+      s.onload = function () {
+        Promise.all([SND.amb, SND.sfx, SND.mus].map(function (u) { return new Promise(function (ok, no) { ac.decodeAudioData(b64(u), ok, no); }); })).then(function (b) {
+          buf = b; window.SND = null;
+          rev = b.map(function (x) { var r = ac.createBuffer(1, x.length, x.sampleRate), o = r.getChannelData(0), q = x.getChannelData(0); for (var i = 0, n = q.length; i < n; i++) o[i] = q[n - 1 - i]; return r; });
+          sync();
+        }, function () { loading = false; });
+      }; d.body.appendChild(s);
+    }
+    function hush() { src.forEach(function (s) { s.g.gain.setTargetAtTime(0, ac.currentTime, 0.012); s.stop(ac.currentTime + 0.08); }); src = []; }
+    function sync() { // play or stop, whichever the moment asks for
+      if (!ac || !buf) return;
+      var go = want && on && mode === 'sound' && !hold && !d.hidden && ac.state === 'running';
+      if (go === src.length > 0) return;
+      if (!go) return hush();
+      from = ac.currentTime - ph * DUR;
+      src = buf.map(function (b, i) { var s = ac.createBufferSource(), g = s.g = ac.createGain(); s.buffer = b; s.loop = true; s.loopEnd = Math.min(DUR, b.duration); g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, 0.02); s.connect(g); g.connect(gains[i]); s.start(0, ph * s.loopEnd); return s; });
+    }
+    function grain() { // a short slice under the playhead: forwards or backwards, faster hand means higher pitch
+      if (!ac || !buf || !want || ac.state !== 'running') return;
+      var now = ac.currentTime, dt = now - lastG, dp = (ph - lastP) * DUR; if (dt < 0.045 || Math.abs(dp) < 0.004) return;
+      lastG = now; lastP = ph; var back = dp < 0, rate = clamp(0.55, 1.9, Math.abs(dp) / Math.min(dt, 0.2)), len = 0.13;
+      (back ? rev : buf).forEach(function (b, i) {
+        var s = ac.createBufferSource(), g = ac.createGain(), at = clamp(0, b.duration - 0.3, back ? b.duration - ph * DUR : ph * DUR); s.buffer = b; s.playbackRate.value = rate;
+        g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.9, now + 0.02); g.gain.setValueAtTime(0.9, now + len - 0.05); g.gain.linearRampToValueAtTime(0, now + len);
+        s.connect(g); g.connect(gains[i]); s.start(now, at); s.stop(now + len + 0.02);
+      });
+    }
+    function solo(i) { if (i === focus) return; focus = i; if (gains) gains.forEach(function (g, k) { g.gain.setTargetAtTime(i < 0 || i === k ? 1 : 0.22, ac.currentTime, 0.05); }); }
+    function release() { clearTimeout(holdT); hold = false; sync(); }
+    function scrub(e, r) {
+      var lab = Math.max(70, r.width * 0.13), v = (e.clientY - r.top) / r.height;
+      ph = clamp(0, 0.999, (r.right - e.clientX - r.width * 0.05 - lab) / (r.width * 0.9 - lab));
+      solo(v > 0.86 ? -1 : v < 0.31 ? 0 : v < 0.57 ? 1 : 2);
+      if (!hold) { hold = true; lastP = ph; lastG = 0; sync(); }
+      grain(); clearTimeout(holdT); if (!drag) holdT = setTimeout(release, 420);
+    }
+    sbtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    sbtn.addEventListener('click', function () { want = !want; sbtn.setAttribute('aria-pressed', want); if (want) wake(); sync(); });
+    d.addEventListener('visibilitychange', function () { sync(); });
     function snd() {
-      var pad = w * 0.05, lab = Math.max(70, w * 0.13), W = w - pad * 2 - lab, rh = h * 0.2, y0 = h * 0.2;
+      var pad = w * 0.05, lab = Math.max(70, w * 0.13), W = w - pad * 2 - lab, rh = h * 0.17;
       cx.font = '600 ' + Math.max(15, w * 0.021) + 'px Kaff, Tahoma'; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.direction = 'rtl';
       for (var r = 0; r < 3; r++) {
-        var y = y0 + rh * 1.5 * r; cx.fillStyle = COL[r]; cx.globalAlpha = 1; cx.fillText(NAMES[r], w - pad, y);
-        for (var i = 0; i < N; i++) { var u = i / N, near = Math.exp(-Math.pow((u - ph) * 14, 2)), a = amp[r][i] * rh * (0.62 + near * 0.6), x = w - pad - lab - u * W; cx.globalAlpha = u < ph ? 1 : 0.38; cx.fillRect(x, y - a / 2, Math.max(1.5, W / N * 0.55), a); }
+        var y = ROW[r] * h, dim = focus < 0 || focus === r ? 1 : 0.4; cx.fillStyle = COL[r]; cx.globalAlpha = dim; cx.fillText(NAMES[r], w - pad, y);
+        for (var i = 0; i < N; i++) { var u = i / N, near = Math.exp(-Math.pow((u - ph) * 14, 2)), a = Math.max(3, amp[r][i] * rh * (0.72 + near * 0.6)), x = w - pad - lab - u * W; cx.globalAlpha = (u < ph ? 1 : 0.38) * dim; cx.fillRect(x, y - a / 2, Math.max(1.5, W / N * 0.55), a); }
       }
-      cx.globalAlpha = 1; cx.fillStyle = '#fff'; var X = w - pad - lab - ph * W; cx.fillRect(X - 1, h * 0.07, 2, h * 0.86); cx.beginPath(); cx.moveTo(X - 9, h * 0.05); cx.lineTo(X + 9, h * 0.05); cx.lineTo(X + 9, h * 0.075); cx.lineTo(X, h * 0.1); cx.lineTo(X - 9, h * 0.075); cx.fill();
+      cx.globalAlpha = 1; cx.fillStyle = '#fff'; var X = w - pad - lab - ph * W; cx.fillRect(X - 1, h * 0.05, 2, h * 0.78); cx.beginPath(); cx.moveTo(X - 9, h * 0.03); cx.lineTo(X + 9, h * 0.03); cx.lineTo(X + 9, h * 0.055); cx.lineTo(X, h * 0.08); cx.lineTo(X - 9, h * 0.055); cx.fill();
+      var f = Math.floor(ph * DUR * 25), z = function (n) { return ('0' + n).slice(-2); };
+      cx.direction = 'ltr'; cx.textAlign = 'right'; cx.font = '600 ' + Math.max(15, w * 0.021) + 'px Kaff, Tahoma'; cx.fillText('00:00:' + z(Math.floor(f / 25)) + ':' + z(f % 25), w - pad, h * 0.915);
     }
     function tick(t) {
       if (!on) return;
       var dt = Math.min(0.05, t - t0); t0 = t;
       if (mode === 'mesh') { if (!touched && !calm) { ty = Math.sin(t * 0.9) * 0.3; tx = Math.sin(t * 0.6) * 0.1; } ax += (tx - ax) * 0.09; ay += (ty - ay) * 0.09; grow = calm ? 1 : Math.min(1, grow + dt / 1.3); cx.clearRect(0, 0, w, h); mesh(); }
-      else if (mode === 'sound') { if (!drag && !calm) ph = (ph + dt / 9) % 1; cx.clearRect(0, 0, w, h); snd(); }
+      else if (mode === 'sound') { if (src.length) ph = ((ac.currentTime - from) / DUR) % 1; else if (want && !hold && !calm && !loading) ph = (ph + dt / DUR) % 1; cx.clearRect(0, 0, w, h); snd(); }
       else if (!touched && !calm) { if (mode === 'xray') { scr.style.setProperty('--x', 50 + Math.sin(t * 0.7) * 9 + '%'); scr.style.setProperty('--y', 40 + Math.cos(t * 0.9) * 8 + '%'); } else scr.style.setProperty('--s', 50 + Math.sin(t * 0.8) * 22 + '%'); }
     }
     function choose(b, focus) {
       mode = b.dataset.lab; tabs.forEach(function (x) { var s = x === b; x.setAttribute('aria-selected', s); x.tabIndex = s ? 0 : -1; });
       scr.dataset.mode = mode; scr.dataset.tool = TAGS[mode][0]; scr.dataset.tag = TAGS[mode][1]; scr.setAttribute('aria-labelledby', b.id);
-      $('.lab-desc').textContent = $('span', b).textContent; touched = false; grow = 0; ph = 0.12; cx.clearRect(0, 0, w, h); size(); if (focus) b.focus();
+      $('.lab-desc').textContent = $('span', b).textContent; touched = false; grow = 0; ph = 0; release(); solo(-1); if (mode === 'sound') wake(); cx.clearRect(0, 0, w, h); size(); if (focus) b.focus();
     }
     tabs.forEach(function (b, i) {
       b.addEventListener('click', function () { choose(b); });
@@ -236,12 +290,13 @@
       var r = scr.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height; touched = true;
       ty = -(u - 0.5) * 1.1; tx = (v - 0.4) * 0.7;
       scr.style.setProperty('--x', u * 100 + '%'); scr.style.setProperty('--y', v * 100 + '%'); scr.style.setProperty('--s', clamp(3, 97, u * 100) + '%');
-      if (mode === 'sound') { drag = true; ph = clamp(0, 1, (r.right - e.clientX - r.width * 0.05 - Math.max(70, r.width * 0.13)) / (r.width * 0.9 - Math.max(70, r.width * 0.13))); }
+      if (mode === 'sound') scrub(e, r);
     });
-    scr.addEventListener('pointerdown', function () { drag = true; });
-    addEventListener('pointerup', function () { drag = false; }); addEventListener('pointercancel', function () { drag = false; });
-    scr.addEventListener('pointerleave', function () { drag = false; if (mode === 'mesh') touched = false; });
-    new IntersectionObserver(function (e) { on = e[0].isIntersecting; if (on) size(); }, { threshold: 0.05 }).observe(scr);
+    scr.addEventListener('pointerdown', function (e) { drag = true; if (mode === 'sound') { wake(); scrub(e, scr.getBoundingClientRect()); } });
+    var drop = function (e) { if (!drag) return; drag = false; if (mode === 'sound') { if (e.pointerType !== 'mouse') solo(-1); release(); wake(); } };
+    addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    scr.addEventListener('pointerleave', function () { drag = false; solo(-1); release(); if (mode === 'mesh') touched = false; });
+    new IntersectionObserver(function (e) { on = e[0].isIntersecting; if (on) size(); sync(); }, { threshold: 0.05 }).observe(scr);
     addEventListener('resize', size); gsap.ticker.add(tick);
   })();
 

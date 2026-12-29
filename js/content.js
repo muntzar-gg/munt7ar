@@ -38,35 +38,41 @@ window.SITE = {
             "company": "شركة المظلة التقنية",
             "logo": "assets/logos/almadhala.svg",
             "quote": "كعدنا وياه كعدة وحدة وفهم شنو نريد. الهوية طلعت تشبهنا، وكل تعديل طلبناه رجعلنا بحل أحسن من الي ببالنا.",
-            "approved": false
+            "approved": true
         },
         {
             "name": "لهاميم",
             "company": "وكالة بنكي ستاف",
             "logo": "assets/logos/pink-stuff.svg",
             "quote": "سوينا وياه هواي تصاميم وكلها طلعت بنفس المستوى. ينتبه لتفاصيل إحنا نفسنا ما شايفيها.",
-            "approved": false
+            "approved": true
         },
         {
             "name": "محمد هادي",
             "company": "مؤسسة احتراف مانشستر",
             "logo": "assets/logos/ihtiraf.svg",
             "quote": "المونتاج والتصميم عند شخص واحد، وهذا ريحنا كلش. الفيديو يوصلك مرتب وإيقاعه يخليك تكمله للأخير.",
-            "approved": false
+            "approved": true
         }
     ],
     "files": [
-    {
-      "title": "6 دورات مجانية لصناعة المحتوى",
-      "note": "تصوير بالآيفون، مونتاج الموبايل، DaVinci Resolve، تلوين، وموشن الريلز",
-      "type": "دورات",
-      "href": "assets/files/6-dawrat-munt7ar.pdf",
-      "name": "6 دورات مجانية لصناعة المحتوى - munt7ar.pdf"
-    }
-  ],
+        {
+            "id": "6-dawrat",
+            "title": "6 دورات مجانية لصناعة المحتوى",
+            "note": "تصوير بالآيفون، مونتاج الموبايل، DaVinci Resolve، تلوين، وموشن الريلز.",
+            "type": "دورات",
+            "date": "2026-12-29",
+            "images": [
+                "assets/blog/6-dawrat.webp"
+            ],
+            "body": "6 دورات مجانية على اليوتيوب، مرتبة من أول ما تمسك الكاميرا لحد الموشن. تكدر تفتح كل دورة من هنا، أو تحمّل الملف وتخليه عندك.\n\n## التصوير\n- [تصوير الآيفون الاحترافي](https://www.youtube.com/watch?v=ncH-4hZovDw)، قناة Peter Jay\n- [أساسيات تصوير الفيديو](https://www.youtube.com/playlist?list=PL7l5DODoBYhH8n4yDt6s8-TshXiup-tYI)، 8 دروس من قناة CPC TV\n\n## المونتاج\n- [مونتاج الموبايل](https://www.youtube.com/watch?v=YUHaY2rz6m4)، قناة MoneyLab University\n- [مونتاج احترافي بـ DaVinci Resolve](https://www.youtube.com/playlist?list=PLg9ps5Gu0MiCKBUYPb7HO-t8Xqbg3CXHM)، 26 درس من قناة عمرو عطاالله\n\n## التلوين والموشن\n- [التلوين Color Grading](https://www.youtube.com/playlist?list=PLInQtZrvQ3S-XcxRPbaZka7OvhjfLqiR4)، 11 حلقة من قناة محتوى بطيء\n- [موشن الريلز بالأفتر إفكتس](https://www.youtube.com/watch?v=7uiMsoh2Mog)، قناة Abdelrahman Ibrahim\n\nحقوق الدورات لأصحابها.",
+            "href": "assets/files/6-dawrat-munt7ar.pdf",
+            "name": "6 دورات مجانية لصناعة المحتوى - munt7ar.pdf"
+        }
+    ],
     "contact": {
         "whatsapp": "9647729107770",
-        "email": "iraqqmon@gmail.com",
+        "email": "munt7ar@gmail.com",
         "telegram": "munt3ar",
         "youtube": "https://www.youtube.com/channel/UCxPQykSl7CWK3CT48DMLuZQ"
     },
