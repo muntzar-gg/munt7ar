@@ -55,7 +55,15 @@ window.SITE = {
             "approved": false
         }
     ],
-    "files": [],
+    "files": [
+    {
+      "title": "6 دورات مجانية لصناعة المحتوى",
+      "note": "تصوير بالآيفون، مونتاج الموبايل، DaVinci Resolve، تلوين، وموشن الريلز",
+      "type": "دورات",
+      "href": "assets/files/6-dawrat-munt7ar.pdf",
+      "name": "6 دورات مجانية لصناعة المحتوى - munt7ar.pdf"
+    }
+  ],
     "contact": {
         "whatsapp": "9647729107770",
         "email": "iraqqmon@gmail.com",
