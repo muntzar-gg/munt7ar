@@ -22,6 +22,13 @@
     }); end(); return o;
   }
 
+  /* ---- the sheets in the hero drift apart with the mouse ---- */
+  if (A.fine && !A.calm) (function () {
+    var hero = $('.bl-hero'), sh = $$('.bl-art .sh').map(function (g) { return { k: +g.dataset.d, x: gsap.quickTo(g, 'x', { duration: 0.9, ease: 'power3' }), y: gsap.quickTo(g, 'y', { duration: 0.9, ease: 'power3' }) }; });
+    hero.addEventListener('pointermove', function (e) { var r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; sh.forEach(function (s) { s.x(x * s.k); s.y(y * s.k); }); });
+    hero.addEventListener('pointerleave', function () { sh.forEach(function (s) { s.x(0); s.y(0); }); });
+  })();
+
   /* ---- grid ---- */
   if (!posts.length) { $('.lib-empty').hidden = false; }
   else {
