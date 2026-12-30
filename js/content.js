@@ -1,6 +1,7 @@
 /* محتوى الموقع. ينكتب من لوحة التحكم (admin)، فالأحسن تغيره من هناك مو من هنا. */
 window.SITE = {
     "showreel": {
+        "hidden": true,
         "vimeo": "1042576378",
         "poster": "assets/img/studio.webp"
     },
@@ -76,5 +77,5 @@ window.SITE = {
         "telegram": "munt3ar",
         "youtube": "https://www.youtube.com/channel/UCxPQykSl7CWK3CT48DMLuZQ"
     },
-    "cv": "assets/cv/Muntadher-Ahmed-CV.pdf"
+    "cv": "assets/cv/Muntadher-Ahmed-Portfolio.pdf"
 };

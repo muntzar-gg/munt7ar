@@ -59,6 +59,8 @@
 
   /* ================= showreel ================= */
   (function () {
+    if (S.showreel.hidden) return; // switched off: the section stays hidden and the hero points at the reels
+    $('#showreel').hidden = false; $$('[data-show]').forEach(function (a) { a.href = '#showreel'; }); $('.btn[data-show] span').innerHTML = 'شاهد الـ<bdi>Reel</bdi>';
     var box = $('.sr'), media = $('.sr-media'), btn = $('.sr-play'), v = (S.showreel.vimeo || '').trim();
     media.innerHTML = '<img src="' + A.esc(S.showreel.poster) + '" width="1920" height="1080" loading="lazy" decoding="async" alt="">';
     var frame = function (p) {
