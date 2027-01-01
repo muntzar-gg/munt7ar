@@ -116,12 +116,12 @@
         c.lastElementChild.style.opacity = (0.5 * k).toFixed(2);
       });
       var now = mod(Math.round(pos)); since = 0;
-      if (now !== last) { last = now; title.textContent = L[now].title; }
+      if (now !== last) { last = now; title.textContent = L[now].title; vids(); }
     }
     function vids() { // reels play in place, always muted; far ones stay unloaded
       cards.forEach(function (c, i) {
         var v = $('video', c); if (!v) return;
-        if (visible && Math.abs(off(i)) < 1.6 && !calm) { if (!v.src) { v.muted = true; v.src = v.dataset.src; } v.play().catch(function () {}); } else if (!v.paused) v.pause();
+        if (visible && Math.abs(off(i)) < (innerWidth > 760 ? 3.6 : 1.6) && !calm) { if (!v.src) { v.muted = true; v.src = v.dataset.src; } v.play().catch(function () {}); } else if (!v.paused) v.pause();
       });
     }
     var tw, since = 0, hold = false;
@@ -129,7 +129,8 @@
     gsap.ticker.add(function (t, dt) {
       if (one || calm || hold || down || !visible || d.hidden || (tw && tw.isActive())) return;
       since += dt / 1000;
-      if (since > (L[mod(Math.round(pos))].video ? 7 : 3.2)) { since = 0; go(Math.round(pos) + 1); }
+      var cv = $('video', cards[mod(Math.round(pos))]); // a reel stays until it has been seen whole
+      if (since > (cv ? cv.duration || 7 : 3.2)) { since = 0; go(Math.round(pos) + 1); }
     });
     // iPhone low power mode refuses autoplay until the first touch
     addEventListener('touchend', function () { vids(); }, { once: true, passive: true });

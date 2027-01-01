@@ -8,29 +8,24 @@ window.SITE = {
     "instagram": "munt7ar",
     "reels": [
         {
-            "title": "بودكاست",
-            "video": "",
-            "poster": "assets/img/reel-1.webp"
+            "title": "نكهة ستوري",
+            "video": "assets/reels/restaurant.mp4",
+            "poster": "assets/reels/restaurant.webp"
         },
         {
-            "title": "نكهة ستوري",
-            "video": "",
-            "poster": "assets/img/reel-2.webp"
+            "title": "بودكاست",
+            "video": "assets/reels/podcast.mp4",
+            "poster": "assets/reels/podcast.webp"
         },
         {
             "title": "احتراف مانشستر",
-            "video": "",
-            "poster": "assets/img/reel-3.webp"
+            "video": "assets/reels/ihtiraf.mp4",
+            "poster": "assets/reels/ihtiraf.webp"
         },
         {
-            "title": "موشن قبل وبعد",
-            "video": "",
-            "poster": "assets/img/reel-4.webp"
-        },
-        {
-            "title": "كواليس",
-            "video": "",
-            "poster": "assets/img/reel-5.webp"
+            "title": "مكتبة عزام",
+            "video": "assets/reels/azzam.mp4",
+            "poster": "assets/reels/azzam.webp"
         }
     ],
     "testimonials": [
