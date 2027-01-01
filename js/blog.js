@@ -2,6 +2,8 @@
 (function () {
   'use strict';
   var d = document, A = window.App, $ = A.$, $$ = A.$$, esc = A.esc, posts = SITE.files || [];
+  // posts.py gives each post its own page and writes the links here; a post it has not seen yet opens by #id
+  var pages = {}; $$('.posts .post').forEach(function (a) { pages[a.dataset.id] = a.getAttribute('href'); });
   var MON = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
   var grid = $('.posts'), dlg = $('.post-d'), box = $('.post-box'), cur = $('.cur'), home = cur && cur.parentNode, opener;
   function date(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? '<time datetime="' + s + '">' + +m[3] + ' ' + MON[m[2] - 1] + ' ' + m[1] + '</time>' : ''; }
@@ -41,7 +43,7 @@
       var r = posts.filter(function (p) { return (!type || kind(p) === type) && (!s || (p.title + ' ' + (p.note || '') + ' ' + (p.body || '')).toLowerCase().indexOf(s) > -1); });
       grid.classList.toggle('one', posts.length === 1);
       grid.innerHTML = r.map(function (p, i) {
-        return '<li><a class="post" href="#' + esc(p.id) + '" data-id="' + esc(p.id) + '" aria-haspopup="dialog"><span class="post-pic">' + pic(p, i > 2) + '</span><span class="post-tx"><span class="post-m"><i>' + esc(kind(p)) + '</i>' + date(p.date) + '</span><b>' + esc(p.title) + '</b>' + (p.note ? '<span class="post-n">' + esc(p.note) + '</span>' : '') + '</span></a></li>';
+        return '<li><a class="post" href="' + esc(pages[p.id] || '#' + p.id) + '" data-id="' + esc(p.id) + '" aria-haspopup="dialog"><span class="post-pic">' + pic(p, i > 2) + '</span><span class="post-tx"><span class="post-m"><i>' + esc(kind(p)) + '</i>' + date(p.date) + '</span><b>' + esc(p.title) + '</b>' + (p.note ? '<span class="post-n">' + esc(p.note) + '</span>' : '') + '</span></a></li>';
       }).join('');
       $('.lib-none').hidden = r.length > 0; ScrollTrigger.refresh();
     };
@@ -58,7 +60,7 @@
       : '<a class="btn btn-orange" href="' + esc(p.href) + '" download="' + esc(p.name || '') + '">' + A.icon('download') + '<span>حمّل الملف</span></a>' + (pdf ? '<a class="btn btn-line" href="' + esc(p.href) + '" target="_blank" rel="noopener">' + A.icon('book-open') + '<span>اقراه بالمتصفح</span></a>' : '');
     box.innerHTML = '<button class="post-x" type="button" aria-label="سد النافذة">' + A.icon('x') + '</button><div class="post-top' + (im.length ? '' : ' bare') + '">' +
       (im.length ? '<div class="post-im"' + (im.length > 1 ? ' tabindex="0" role="group" aria-label="صور، اسحب للجانب"' : '') + '>' + im.map(function (s) { return '<img src="' + esc(s) + '" alt="' + esc(p.title) + '" decoding="async">'; }).join('') + '</div>' : '') +
-      '<div class="post-h"><p class="post-m"><i>' + esc(kind(p)) + '</i>' + date(p.date) + '</p><h2 id="post-t" tabindex="-1">' + esc(p.title) + '</h2>' + (p.note ? '<p class="post-n">' + esc(p.note) + '</p>' : '') + '<div class="btns">' + act + '<button class="btn btn-line post-s" type="button">' + A.icon('share-2') + '<span>شارك</span></button></div></div></div>' +
+      '<div class="post-h"><p class="post-m"><i>' + esc(kind(p)) + '</i>' + date(p.date) + '</p><h2 id="post-t" tabindex="-1">' + esc(p.title) + '</h2>' + (p.note ? '<p class="post-n">' + esc(p.note) + '</p>' : '') + '<div class="btns">' + act + '<button class="btn btn-line post-s" type="button" data-id="' + esc(p.id) + '">' + A.icon('share-2') + '<span>شارك</span></button></div></div></div>' +
       (p.body ? '<div class="post-b">' + text(p.body) + '</div>' : '');
     if (!dlg.open) { dlg.showModal(); if (A.lenis) A.lenis.stop(); d.documentElement.classList.add('lock'); if (cur) dlg.appendChild(cur); }
     box.scrollTop = 0; $('#post-t').focus({ preventScroll: true }); return true;
@@ -77,7 +79,7 @@
   dlg.addEventListener('click', function (e) {
     if (e.target === dlg || e.target.closest('.post-x')) return shut();
     var s = e.target.closest('.post-s'); if (!s) return;
-    var u = location.href, say = function (t) { $('span', s).textContent = t; setTimeout(function () { $('span', s).textContent = 'شارك'; }, 2500); };
+    var u = new URL(pages[s.dataset.id] || location.href, location.href).href, say = function (t) { $('span', s).textContent = t; setTimeout(function () { $('span', s).textContent = 'شارك'; }, 2500); };
     if (navigator.share && !A.fine) navigator.share({ title: $('#post-t').textContent, url: u }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { say('انتسخ الرابط'); }, function () { say('ما انتسخ'); });
     else say('انسخه من فوك');

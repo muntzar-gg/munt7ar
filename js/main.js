@@ -24,7 +24,7 @@
   if (SITE.instagram) each('a[href*="instagram.com/"]', function (a) { a.href = 'https://www.instagram.com/' + SITE.instagram; });
   if (C.telegram) each('a[href*="//t.me/"]', function (a) { a.href = 'https://t.me/' + C.telegram; });
   if (C.youtube) each('a[href*="youtube.com/"]', function (a) { a.href = C.youtube; });
-  if (SITE.cv) each('a[href$=".pdf"][download]', function (a) { a.href = SITE.cv; });
+  if (SITE.cv) each('a[href*="assets/cv/"][download]', function (a) { a.href = (root.dataset.base || '') + SITE.cv; });
 
   /* ---- smooth scroll (desktop only, one RAF owner) ---- */
   if (!calm && fine && window.Lenis) {
