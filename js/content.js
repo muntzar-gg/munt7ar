@@ -1,8 +1,8 @@
 /* محتوى الموقع. ينكتب من لوحة التحكم (admin)، فالأحسن تغيره من هناك مو من هنا. */
 window.SITE = {
     "showreel": {
-        "hidden": true,
-        "vimeo": "1042576378",
+        "hidden": false,
+        "vimeo": "1259076007",
         "poster": "assets/img/studio.webp"
     },
     "instagram": "munt7ar",
