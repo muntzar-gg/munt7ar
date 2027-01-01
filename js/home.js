@@ -125,12 +125,11 @@
       });
     }
     var tw, since = 0, hold = false;
-    // turns by itself; waits only while someone is dragging it or is on it with the keyboard
+    // a new reel every 2 s (1.3 s still + 0.7 s turn); each plays on from where it was. Turns by itself; waits only while someone is dragging it or is on it with the keyboard
     gsap.ticker.add(function (t, dt) {
       if (one || calm || hold || down || !visible || d.hidden || (tw && tw.isActive())) return;
       since += dt / 1000;
-      var cv = $('video', cards[mod(Math.round(pos))]); // a reel stays until it has been seen whole
-      if (since > (cv ? cv.duration || 7 : 3.2)) { since = 0; go(Math.round(pos) + 1); }
+      if (since > 1.3) { since = 0; go(Math.round(pos) + 1); }
     });
     // iPhone low power mode refuses autoplay until the first touch
     addEventListener('touchend', function () { vids(); }, { once: true, passive: true });
